@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VISION TG • PREMIUM + IRIS + NFT</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: #0a0c15;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 8px;
+        }
+
+        /* ОСНОВНОЙ ЭКРАН - СТЕКЛЯННЫЙ */
+        .phone {
+            max-width: 450px;
+            width: 100%;
+            height: 900px;
+            background: rgba(18, 22, 35, 0.6);
+            backdrop-filter: blur(24px) saturate(200%);
+            -webkit-backdrop-filter: blur(24px) saturate(200%);
+            border-radius: 48px;
+            box-shadow: 0 40px 70px rgba(0,0,0,0.7), 0 0 0 2px rgba(255,255,255,0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255,255,255,0.25);
+            transition: all 0.3s;
+        }
+
+        /* РЕЖИМЫ: ПК и ТВ */
+        .phone.pc-mode {
+            max-width: 1200px;
+            height: 800px;
+        }
+        .phone.tv-mode {
+            max-width: 1920px;
+            height: 1080px;
+            border-radius: 0;
+        }
+
+        /* ТЕМЫ */
+        .phone.theme-glass { background: rgba(18, 22, 35, 0.6); }
+        .phone.theme-dark { background: rgba(0,0,0,0.85); }
+        .phone.theme-light { background: rgba(240, 240, 255, 0.7); }
+        .phone.theme-blue { background: rgba(0, 120, 255, 0.35); }
+        .phone.theme-green { background: rgba(0, 200, 120, 0.3); }
+        .phone.theme-purple { background: rgba(150, 80, 255, 0.35); }
+        .phone.theme-gold { background: rgba(255, 215, 0, 0.2); }
+        .phone.theme-silver { background: rgba(192, 192, 192, 0.3); }
+        .phone.theme-cosmic { 
+            background: radial-gradient(circle at 30% 30%, #2a1b4d, #0a0a1f);
+            position: relative;
+        }
+        .phone.theme-cosmic::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(2px 2px at 10px 20px, #fff, rgba(0,0,0,0)) repeat;
+            background-size: 50px 50px;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .screen {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 10px 0 10px;
+            display: flex;
+            flex-direction: column;
+            color: white;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ПРЕМИУМ СТАТУС */
+        .premium-gold { color: gold; text-shadow: 0 0 10px gold; }
+        .premium-silver { color: silver; text-shadow: 0 0 10px silver; }
+        .premium-rainbow { 
+            background: linear-gradient(45deg, red, orange, yellow, green, blue, indigo, violet);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .premium-cosmic { 
+            color: #b0f0ff; 
+            text-shadow: 0 0 15px cyan, 0 0 30px purple;
+        }
+
+        /* ВЕРХНЯЯ ПАНЕЛЬ */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        .search-bar {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 40px;
+            padding: 12px 18px;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .search-bar input {
+            background: transparent;
+            border: none;
+            color: white;
+            width: 100%;
+            outline: none;
+        }
+        .archive-btn, .menu-btn {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 40px;
+            padding: 12px 18px;
+            margin-left: 8px;
+            border: 1px solid rgba(255,255,255,0.2);
+            cursor: pointer;
+        }
+
+        /* ПАПКИ */
+        .folder-tabs {
+            display: flex;
+            gap: 8px;
+            margin: 10px 0 20px;
+            overflow-x: auto;
+        }
+        .folder {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 40px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.7);
+            border: 1px solid rgba(255,255,255,0.15);
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .folder.active {
+            background: rgba(47, 134, 255, 0.6);
+            color: white;
+            border-color: white;
+        }
+
+        /* БАЛАНС */
+        .balance-bar {
+            display: flex;
+            gap: 15px;
+            margin: 5px 0 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 40px;
+            padding: 10px 20px;
+            justify-content: space-around;
+        }
+        .balance-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* СПИСОК ЧАТОВ */
+        .chats-list {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
+        .chat-item {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            padding: 14px 18px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid rgba(255,255,255,0.2);
+            cursor: pointer;
+        }
+        .chat-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .avatar {
+            width: 54px;
+            height: 54px;
+            background: rgba(80, 140, 255, 0.5);
+            backdrop-filter: blur(6px);
+            border-radius: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 22px;
+            color: white;
+            border: 2px solid rgba(255,255,255,0.6);
+            cursor: pointer;
+        }
+        .chat-info h4 {
+            font-size: 17px;
+            color: white;
+        }
+        .online-dot {
+            width: 12px;
+            height: 12px;
+            background: #4cd964;
+            border-radius: 12px;
+        }
+
+        /* НИЖНЯЯ НАВИГАЦИЯ */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(30px);
+            border-radius: 60px;
+            padding: 8px 16px;
+            margin: 8px 0 12px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: rgba(255,255,255,0.7);
+            font-size: 12px;
+            cursor: pointer;
+            padding: 6px 16px;
+            border-radius: 40px;
+        }
+        .nav-item.active {
+            background: rgba(47, 134, 255, 0.5);
+            color: white;
+        }
+
+        /* ОВЕРЛЕИ */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 450px;
+            height: 100%;
+            background: rgba(10, 15, 25, 0.98);
+            backdrop-filter: blur(40px);
+            z-index: 1000;
+            padding: 20px 16px;
+            border-radius: 48px;
+            border: 1px solid rgba(255,255,255,0.3);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        .phone.pc-mode .overlay, .phone.tv-mode .overlay {
+            max-width: 1200px;
+        }
+        .overlay-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .back-btn {
+            font-size: 32px;
+            cursor: pointer;
+        }
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .message {
+            max-width: 80%;
+            padding: 14px 20px;
+            border-radius: 28px;
+            font-size: 15px;
+            backdrop-filter: blur(8px);
+        }
+        .in {
+            background: rgba(60, 70, 100, 0.6);
+            border: 1px solid rgba(255,255,255,0.3);
+            align-self: flex-start;
+        }
+        .out {
+            background: rgba(47, 134, 255, 0.7);
+            border: 1px solid white;
+            align-self: flex-end;
+        }
+        .chat-input-area {
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(20px);
+            border-radius: 60px;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .chat-input-area input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 12px 0;
+            outline: none;
+        }
+        .chat-input-area button {
+            background: rgba(47,134,255,0.8);
+            border: 1px solid white;
+            width: 48px;
+            height: 48px;
+            border-radius: 48px;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .hidden { display: none; }
+
+        /* NFT СКЛАД */
+        .nft-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .nft-item {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        /* МАГАЗИН NFT */
+        .shop-item {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 15px;
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+<div class="phone theme-glass" id="phone">
+    <div class="screen" id="mainScreen">
+
+        <!-- Верхняя панель -->
+        <div class="top-bar">
+            <div class="search-bar">
+                <span>🔍</span>
+                <input type="text" placeholder="Поиск..." id="searchInput">
+            </div>
+            <div class="archive-btn" id="archiveBtn">📦</div>
+            <div class="menu-btn" id="mainMenuBtn">☰</div>
+        </div>
+
+        <!-- Баланс -->
+        <div class="balance-bar">
+            <div class="balance-item">🍬 <span id="irisBalance">0</span></div>
+            <div class="balance-item">⭐ <span id="starsBalance">0</span></div>
+            <div class="balance-item" id="premiumStatus">💎 нет</div>
+        </div>
+
+        <!-- Папки -->
+        <div class="folder-tabs">
+            <div class="folder active" data-folder="all">📁 Всё</div>
+            <div class="folder" data-folder="groups">👥 Группы</div>
+            <div class="folder" data-folder="channels">📺 Каналы</div>
+            <div class="folder" data-folder="contacts">📇 Контакты</div>
+            <div class="folder" data-folder="bots">🤖 Боты</div>
+        </div>
+
+        <!-- Список чатов -->
+        <div class="chats-list" id="chatsList"></div>
+
+        <!-- Нижняя навигация -->
+        <div class="bottom-nav">
+            <div class="nav-item active" data-nav="chats"><span>💬</span> Чаты</div>
+            <div class="nav-item" data-nav="profile"><span>👤</span> Профиль</div>
+            <div class="nav-item" data-nav="settings"><span>⚙️</span> Настройки</div>
+        </div>
+    </div>
+
+    <!-- ЧАТ ОВЕРЛЕЙ -->
+    <div id="chatOverlay" class="overlay hidden">
+        <div class="overlay-header">
+            <span class="back-btn" id="closeChat">←</span>
+            <div class="avatar" id="chatAvatar">?</div>
+            <span><b id="chatName">Загрузка...</b></span>
+            <div style="margin-left: auto; display: flex; gap: 15px;">
+                <span id="chatMenuBtn" style="font-size:24px; cursor:pointer;">⋮</span>
+            </div>
+        </div>
+        <div class="messages" id="messageArea"></div>
+        <div class="waiting-indicator" id="waitingIndicator" style="margin-bottom:6px;"></div>
+        <div class="chat-input-area">
+            <input type="text" placeholder="Сообщение..." id="msgInput">
+            <button id="sendMsg">➤</button>
+            <button id="voiceBtn" style="background:#364c70;">🎤</button>
+            <button id="diceBtn" style="background:#a855f7;">🎲</button>
+        </div>
+    </div>
+
+    <!-- НАСТРОЙКИ -->
+    <div id="settingsOverlay" class="overlay hidden">
+        <div class="overlay-header">
+            <span class="back-btn" id="closeSettings">←</span>
+            <h2>Настройки</h2>
+        </div>
+        <div style="flex:1; overflow-y:auto;">
+            <div class="balance-item">🍬 Ириски: <span id="settingsIris">0</span></div>
+            <div class="balance-item">⭐ Звёзды: <span id="settingsStars">0</span></div>
+            <div style="margin:20px 0;">
+                <button id="pcModeBtn" style="background:rgba(47,134,255,0.8); border:1px solid white; color:white; padding:12px 24px; border-radius:40px; margin:5px;">💻 Версия для ПК</button>
+                <button id="tvModeBtn" style="background:rgba(47,134,255,0.8); border:1px solid white; color:white; padding:12px 24px; border-radius:40px; margin:5px;">📺 Версия для ТВ</button>
+                <button id="phoneModeBtn" style="background:rgba(47,134,255,0.8); border:1px solid white; color:white; padding:12px 24px; border-radius:40px; margin:5px;">📱 Версия для телефона</button>
+            </div>
+            <div style="margin:20px 0;">
+                <h3>Premium (только с Premium)</h3>
+                <button id="buyGoldPremium" style="background:gold; color:black; padding:10px; border-radius:40px; margin:5px;">Золотой (1000 🍬)</button>
+                <button id="buySilverPremium" style="background:silver; color:black; padding:10px; border-radius:40px; margin:5px;">Серебряный (1000 🍬)</button>
+                <button id="buyRainbowPremium" style="background:linear-gradient(45deg,red,orange,yellow,green,blue,indigo,violet); color:white; padding:10px; border-radius:40px; margin:5px;">Радужный (1200 🍬)</button>
+                <button id="buyCosmicPremium" style="background:#2a1b4d; color:white; border:1px solid cyan; padding:10px; border-radius:40px; margin:5px;">Космический (1500 🍬)</button>
+            </div>
+            <div>🎨 Темы (доступны всем):</div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin:15px 0;">
+                <button class="theme-btn" data-theme="glass">Стекло</button>
+                <button class="theme-btn" data-theme="dark">Тёмная</button>
+                <button class="theme-btn" data-theme="light">Светлая</button>
+                <button class="theme-btn" data-theme="blue">Синяя</button>
+                <button class="theme-btn" data-theme="green">Зелёная</button>
+                <button class="theme-btn" data-theme="purple">Фиолетовая</button>
+                <button class="theme-btn" data-theme="gold">Золотая</button>
+                <button class="theme-btn" data-theme="silver">Серебряная</button>
+                <button class="theme-btn" data-theme="cosmic">Космическая</button>
+            </div>
+            <div>🔤 Размер шрифта: <button id="fontDown">-</button> <span id="fontVal">16</span> <button id="fontUp">+</button></div>
+            <div style="margin-top:20px;"><button id="addContactBtn" style="background:rgba(47,134,255,0.8); padding:12px; border-radius:40px;">➕ Добавить контакт</button></div>
+            <div style="margin-top:20px;"><button id="createGroupBtn" style="background:rgba(47,134,255,0.8); padding:12px; border-radius:40px;">👥 Создать группу</button></div>
+        </div>
+    </div>
+
+    <!-- ПРОФИЛЬ С NFT СКЛАДОМ -->
+    <div id="profileOverlay" class="overlay hidden">
+        <div class="overlay-header">
+            <span class="back-btn" id="closeProfile">←</span>
+            <h2>Профиль</h2>
+        </div>
+        <div style="text-align:center;">
+            <div class="avatar" style="width:100px; height:100px; margin:0 auto; font-size:40px; cursor:pointer;" id="profileAvatar" onclick="document.getElementById('avatarInput').click()">👤</div>
+            <input type="file" id="avatarInput" accept="image/*" style="display:none;">
+            <h3 id="profileName">User</h3>
+            <p id="profilePhone">000000</p>
+            <div id="premiumProfileBadge"></div>
+        </div>
+        <div style="margin:20px 0;">
+            <h3 onclick="toggleNftStorage()">📦 Склад NFT (нажми)</h3>
+            <div id="nftStorage" class="nft-grid"></div>
+        </div>
+    </div>
+
+    <!-- МАГАЗИН NFT -->
+    <div id="shopOverlay" class="overlay hidden">
+        <div class="overlay-header">
+            <span class="back-btn" id="closeShop">←</span>
+            <h2>🛍️ NFT Store</h2>
+        </div>
+        <div id="shopItems"></div>
+    </div>
+
+    <!-- ИГРЫ -->
+    <div id="gamesOverlay" class="overlay hidden">
+        <div class="overlay-header">
+            <span class="back-btn" id="closeGames">←</span>
+            <h2>🎮 /games (только Premium)</h2>
+        </div>
+        <div id="ticTacToe" style="text-align:center;">
+            <h3>Крестики-нолики</h3>
+            <div id="tttBoard" style="display:grid; grid-template-columns:repeat(3,80px); gap:5px; justify-content:center; margin:20px 0;"></div>
+            <button id="newTttGame">Новая игра</button>
+            <p>Победа = 50 ⭐</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ========== ГЛОБАЛЬНЫЕ ДАННЫЕ ==========
+        let myPhone = localStorage.getItem('vision_phone6') || String(Math.floor(100000 + Math.random() * 900000));
+        let myNick = localStorage.getItem('vision_nick') || 'User' + myPhone.slice(-3);
+        let irisBalance = parseInt(localStorage.getItem('irisBalance') || '0');
+        let starsBalance = parseInt(localStorage.getItem('starsBalance') || '0');
+        let premium = JSON.parse(localStorage.getItem('premium')) || { active: false, type: '', expires: 0 };
+        let nfts = JSON.parse(localStorage.getItem('nfts')) || [];
+
+        let contacts = JSON.parse(localStorage.getItem('vision_contacts')) || [];
+        let channels = JSON.parse(localStorage.getItem('vision_channels')) || [
+            { id: 'ch1', name: 'Новости', avatar: '📢', type: 'channel' },
+            { id: 'ch2', name: 'Music', avatar: '🎵', type: 'channel' },
+        ];
+        let groups = JSON.parse(localStorage.getItem('vision_groups')) || [
+            { id: 'grp1', name: '9А класс', avatar: '👥', type: 'group' },
+        ];
+        let bots = [
+            { id: 'iris', name: 'Iris Bot', avatar: '🤖', type: 'bot' },
+            { id: 'store', name: 'NFT Store', avatar: '🛍️', type: 'bot' },
+        ];
+        let messages = JSON.parse(localStorage.getItem('vision_messages')) || [];
+        let archived = JSON.parse(localStorage.getItem('archived')) || [];
+
+        let currentChatId = null, currentChatType = 'contact';
+        let currentFolder = 'all';
+        let currentNav = 'chats';
+        let selectedTheme = localStorage.getItem('theme') || 'glass';
+        let fontSize = parseInt(localStorage.getItem('fontSize') || '16');
+        let tttBoard = ['', '', '', '', '', '', '', '', ''];
+        let tttTurn = 'X';
+        let mode = localStorage.getItem('mode') || 'phone'; // phone, pc, tv
+
+        // Элементы
+        const phoneDiv = document.getElementById('phone');
+        const chatsListDiv = document.getElementById('chatsList');
+        const chatOverlay = document.getElementById('chatOverlay');
+        const settingsOverlay = document.getElementById('settingsOverlay');
+        const profileOverlay = document.getElementById('profileOverlay');
+        const gamesOverlay = document.getElementById('gamesOverlay');
+        const shopOverlay = document.getElementById('shopOverlay');
+        const messageArea = document.getElementById('messageArea');
+        const msgInput = document.getElementById('msgInput');
+        const sendBtn = document.getElementById('sendMsg');
+        const voiceBtn = document.getElementById('voiceBtn');
+        const diceBtn = document.getElementById('diceBtn');
+        const waitingSpan = document.getElementById('waitingIndicator');
+
+        // Применить режим
+        function setMode(newMode) {
+            phoneDiv.classList.remove('pc-mode', 'tv-mode');
+            if (newMode === 'pc') phoneDiv.classList.add('pc-mode');
+            if (newMode === 'tv') phoneDiv.classList.add('tv-mode');
+            localStorage.setItem('mode', newMode);
+        }
+        setMode(mode);
+
+        // Применить тему
+        function applyTheme(theme) {
+            phoneDiv.className = 'phone';
+            phoneDiv.classList.add(`theme-${theme}`);
+            if (mode === 'pc') phoneDiv.classList.add('pc-mode');
+            if (mode === 'tv') phoneDiv.classList.add('tv-mode');
+            localStorage.setItem('theme', theme);
+        }
+        applyTheme(selectedTheme);
+
+        function applyFontSize(size) {
+            document.querySelector('.screen').style.fontSize = size + 'px';
+            document.getElementById('fontVal').innerText = size;
+            localStorage.setItem('fontSize', size);
+        }
+
+        function saveAll() {
+            localStorage.setItem('vision_contacts', JSON.stringify(contacts));
+            localStorage.setItem('vision_channels', JSON.stringify(channels));
+            localStorage.setItem('vision_groups', JSON.stringify(groups));
+            localStorage.setItem('vision_messages', JSON.stringify(messages));
+            localStorage.setItem('archived', JSON.stringify(archived));
+            localStorage.setItem('irisBalance', irisBalance);
+            localStorage.setItem('starsBalance', starsBalance);
+            localStorage.setItem('premium', JSON.stringify(premium));
+            localStorage.setItem('nfts', JSON.stringify(nfts));
+            localStorage.setItem('vision_nick', myNick);
+        }
+
+        function notify(text) {
+            if (Notification.permission === 'granted') new Notification('Vision TG', { body: text });
+            else if (Notification.permission !== 'denied') Notification.requestPermission();
+            // тост
+            const t = document.createElement('div');
+            t.style = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(47,134,255,0.9);backdrop-filter:blur(10px);color:#fff;padding:14px 26px;border-radius:60px;z-index:2000;border:1px solid white;';
+            t.innerText = text;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+
+        // Обновление баланса и премиум
+        function updateBalances() {
+            document.getElementById('irisBalance').innerText = irisBalance;
+            document.getElementById('starsBalance').innerText = starsBalance;
+            document.getElementById('settingsIris').innerText = irisBalance;
+            document.getElementById('settingsStars').innerText = starsBalance;
+            if (premium.active && premium.expires > Date.now()) {
+                let badge = `<span class="premium-${premium.type}"> 👑</span>`;
+                document.getElementById('premiumStatus').innerHTML = `💎 ${premium.type}`;
+                document.getElementById('profileName').innerHTML = myNick + badge;
+                document.getElementById('premiumProfileBadge').innerHTML = badge;
+            } else {
+                premium.active = false;
+                document.getElementById('premiumStatus').innerHTML = '💎 нет';
+                document.getElementById('profileName').innerText = myNick;
+                document.getElementById('premiumProfileBadge').innerHTML = '';
+            }
+        }
+
+        // Рендер чатов
+        function renderChats() {
+            let items = [];
+            contacts.forEach(c => items.push({ ...c, type: 'contact' }));
+            channels.forEach(c => items.push({ ...c, type: 'channel' }));
+            groups.forEach(g => items.push({ ...g, type: 'group' }));
+            bots.forEach(b => items.push({ ...b, type: 'bot' }));
+
+            if (currentFolder === 'contacts') items = items.filter(i => i.type === 'contact');
+            else if (currentFolder === 'groups') items = items.filter(i => i.type === 'group');
+            else if (currentFolder === 'channels') items = items.filter(i => i.type === 'channel');
+            else if (currentFolder === 'bots') items = items.filter(i => i.type === 'bot');
+
+            items = items.filter(i => !archived.includes(i.id));
+
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            if (search) items = items.filter(i => i.name.toLowerCase().includes(search));
+
+            let html = '';
+            items.forEach(item => {
+                html += `<div class="chat-item" data-id="${item.id}" data-type="${item.type}">
+                    <div class="chat-left">
+                        <div class="avatar">${item.avatar || '👤'}</div>
+                        <div class="chat-info">
+                            <h4>${item.name}</h4>
+                        </div>
+                    </div>
+                </div>`;
+            });
+            chatsListDiv.innerHTML = html || '<div style="padding:20px;">Нет чатов</div>';
+
+            document.querySelectorAll('.chat-item').forEach(el => {
+                el.addEventListener('click', () => openChat(el.dataset.id, el.dataset.type));
+            });
+        }
+
+        // Открыть чат
+        function openChat(id, type) {
+            currentChatId = id;
+            currentChatType = type;
+            let item = null;
+            if (type === 'contact') item = contacts.find(c => c.id === id);
+            else if (type === 'channel') item = channels.find(c => c.id === id);
+            else if (type === 'group') item = groups.find(c => c.id === id);
+            else if (type === 'bot') item = bots.find(c => c.id === id);
+            if (!item) return;
+
+            document.getElementById('chatName').innerText = item.name;
+            document.getElementById('chatAvatar').innerText = item.avatar || '👤';
+            renderMessages(id);
+            chatOverlay.classList.remove('hidden');
+
+            const isContact = (type === 'contact' || type === 'bot');
+            msgInput.disabled = !isContact;
+            sendBtn.disabled = !isContact;
+            voiceBtn.disabled = !isContact;
+            diceBtn.style.display = (type === 'bot' && item.id === 'iris') ? 'inline-block' : 'none';
+        }
+
+        function renderMessages(chatId) {
+            const filtered = messages.filter(m => m.chatId === chatId);
+            if (filtered.length === 0) { messageArea.innerHTML = '<div style="text-align:center;">Нет сообщений</div>'; return; }
+            let html = '';
+            filtered.forEach(m => {
+                if (m.voice) html += `<div class="message ${m.type}">🎤 Голосовое</div>`;
+                else if (m.dice) html += `<div class="message ${m.type}">🎲 Выпало: ${m.dice}</div>`;
+                else html += `<div class="message ${m.type}">${m.text}</div>`;
+            });
+            messageArea.innerHTML = html;
+        }
+
+        // Отправка сообщений
+        sendBtn.addEventListener('click', () => {
+            const txt = msgInput.value.trim();
+            if (!txt || !currentChatId) return;
+            messages.push({ chatId: currentChatId, text: txt, type: 'out' });
+            saveAll(); renderMessages(currentChatId); msgInput.value = '';
+
+            // Ответ ботов
+            if (currentChatType === 'bot') {
+                setTimeout(() => {
+                    let answer = 'Не понял';
+                    if (currentChatId === 'iris') {
+                        if (txt.includes('кубик')) {
+                            let dice = Math.floor(Math.random() * 6) + 1;
+                            let win = 0;
+                            // шанс 80% на 1? сделаем просто случайно
+                            if (dice === 1) { win = 100; irisBalance += 100; answer = `🎲 Выпало 1! Ты выиграл 100 🍬`; }
+                            else if (dice === 6) { win = 500; irisBalance += 500; answer = `🎲 Выпало 6! Ты выиграл 500 🍬`; }
+                            else answer = `🎲 Выпало ${dice}`;
+                        }
+                        else if (txt.includes('баланс')) {
+                            answer = `У тебя ${irisBalance} 🍬 и ${starsBalance} ⭐`;
+                        }
+                        else if (txt.includes('купить') && txt.includes('звезд')) {
+                            let match = txt.match(/\d+/);
+                            if (match) {
+                                let stars = parseInt(match[0]);
+                                let cost = stars + 10;
+                                if (irisBalance >= cost) {
+                                    irisBalance -= cost;
+                                    starsBalance += stars;
+                                    answer = `✅ Куплено ${stars} ⭐ за ${cost} 🍬`;
+                                } else answer = '❌ Недостаточно 🍬';
+                            }
+                        }
+                        else if (txt.includes('оплата тг премиум')) {
+                            answer = 'Используй кнопки в настройках для покупки Premium';
+                        }
+                        else if (txt === '/games') {
+                            if (premium.active) gamesOverlay.classList.remove('hidden');
+                            else answer = '❌ Только для Premium';
+                        }
+                    } else if (currentChatId === 'store') {
+                        if (txt.includes('nft')) {
+                            shopOverlay.classList.remove('hidden');
+                            renderShop();
+                        }
+                    }
+                    messages.push({ chatId: currentChatId, text: answer, type: 'in' });
+                    saveAll(); renderMessages(currentChatId); updateBalances();
+                }, 1000);
+            } else if (currentChatType === 'contact') {
+                // Имитация ответа от живого человека
+                waitingSpan.innerText = '⏳ Ждём ответа...';
+                setTimeout(() => {
+                    let answers = ['Привет!', 'Ок', 'Понял', 'Сейчас в школе', '👍', 'До связи'];
+                    let ans = answers[Math.floor(Math.random() * answers.length)];
+                    messages.push({ chatId: currentChatId, text: ans, type: 'in' });
+                    saveAll(); renderMessages(currentChatId);
+                    waitingSpan.innerText = '✉️ Новый ответ';
+                    notify(`✉️ Новое сообщение`);
+                }, 5000 + Math.random()*5000);
+            }
+        });
+
+        // Кубик
+        diceBtn.addEventListener('click', () => {
+            if (currentChatId !== 'iris') return;
+            let dice = Math.floor(Math.random() * 6) + 1;
+            messages.push({ chatId: currentChatId, dice: dice, type: 'out' });
+            saveAll(); renderMessages(currentChatId);
+            setTimeout(() => {
+                let win = 0;
+                if (dice === 1) { win = 100; irisBalance += 100; }
+                else if (dice === 6) { win = 500; irisBalance += 500; }
+                let answer = win ? `🎉 Ты выиграл ${win} 🍬` : '😢 Попробуй ещё';
+                messages.push({ chatId: currentChatId, text: answer, type: 'in' });
+                saveAll(); renderMessages(currentChatId); updateBalances();
+            }, 800);
+        });
+
+        // Крестики-нолики
+        function initTicTacToe() {
+            tttBoard = ['', '', '', '', '', '', '', '', ''];
+            tttTurn = 'X';
+            renderTtt();
+        }
+        function renderTtt() {
+            let html = '';
+            for (let i=0; i<9; i++) {
+                html += `<div class="ttt-cell" data-index="${i}" style="background:rgba(255,255,255,0.1); border:1px solid white; width:80px; height:80px; display:flex; align-items:center; justify-content:center; font-size:40px;">${tttBoard[i]}</div>`;
+            }
+            document.getElementById('tttBoard').innerHTML = html;
+            document.querySelectorAll('.ttt-cell').forEach(cell => {
+                cell.addEventListener('click', (e) => {
+                    let idx = e.target.dataset.index;
+                    if (tttBoard[idx] || tttTurn !== 'X') return;
+                    tttBoard[idx] = 'X';
+                    renderTtt();
+                    if (checkWin('X')) { starsBalance += 50; updateBalances(); alert('Ты выиграл 50 ⭐'); return; }
+                    tttTurn = 'O';
+                    setTimeout(() => botMove(), 500);
+                });
+            });
+        }
+        function botMove() {
+            let empty = tttBoard.reduce((acc, cell, idx) => cell === '' ? [...acc, idx] : acc, []);
+            if (empty.length === 0) return;
+            let move = empty[Math.floor(Math.random() * empty.length)];
+            tttBoard[move] = 'O';
+            renderTtt();
+            if (checkWin('O')) { alert('Бот выиграл'); }
+            tttTurn = 'X';
+        }
+        function checkWin(player) {
+            const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+            return lines.some(line => line.every(idx => tttBoard[idx] === player));
+        }
+
+        // Магазин NFT
+        function renderShop() {
+            const items = [
+                { name: 'Кошка', price: 60, emoji: '🐱' },
+                { name: 'Собака', price: 80, emoji: '🐶' },
+                { name: 'Робот', price: 120, emoji: '🤖' },
+                { name: 'Космос', price: 200, emoji: '🚀' },
+            ];
+            let html = '';
+            items.forEach(item => {
+                html += `<div class="shop-item">
+                    <span>${item.emoji} ${item.name}</span>
+                    <span>${item.price} ⭐</span>
+                    <button class="buy-nft" data-name="${item.name}" data-price="${item.price}" data-emoji="${item.emoji}">Купить</button>
+                </div>`;
+            });
+            document.getElementById('shopItems').innerHTML = html;
+            document.querySelectorAll('.buy-nft').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    let price = parseInt(btn.dataset.price);
+                    if (starsBalance >= price) {
+                        starsBalance -= price;
+                        nfts.push({ name: btn.dataset.name, emoji: btn.dataset.emoji });
+                        saveAll(); updateBalances(); notify('NFT куплен!');
+                        renderNftStorage();
+                    } else alert('Недостаточно ⭐');
+                });
+            });
+        }
+
+        function renderNftStorage() {
+            let html = '';
+            nfts.forEach(n => {
+                html += `<div class="nft-item">${n.emoji} ${n.name}</div>`;
+            });
+            document.getElementById('nftStorage').innerHTML = html || 'Пусто';
+        }
+
+        // Premium покупка
+        function buyPremium(type, cost) {
+            if (irisBalance >= cost) {
+                irisBalance -= cost;
+                premium = { active: true, type: type, expires: Date.now() + 3600000 };
+                saveAll(); updateBalances(); notify(`Premium ${type} активирован на час!`);
+            } else alert('Недостаточно ирисок');
+        }
+
+        // Закрытие оверлеев
+        document.getElementById('closeChat').addEventListener('click', () => chatOverlay.classList.add('hidden'));
+        document.getElementById('closeSettings').addEventListener('click', () => settingsOverlay.classList.add('hidden'));
+        document.getElementById('closeProfile').addEventListener('click', () => profileOverlay.classList.add('hidden'));
+        document.getElementById('closeGames').addEventListener('click', () => gamesOverlay.classList.add('hidden'));
+        document.getElementById('closeShop').addEventListener('click', () => shopOverlay.classList.add('hidden'));
+
+        // Навигация
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                item.classList.add('active');
+                const nav = item.dataset.nav;
+                if (nav === 'chats') { 
+                    chatOverlay.classList.add('hidden'); 
+                    settingsOverlay.classList.add('hidden'); 
+                    profileOverlay.classList.add('hidden'); 
+                }
+                if (nav === 'settings') settingsOverlay.classList.remove('hidden');
+                if (nav === 'profile') profileOverlay.classList.remove('hidden');
+            });
+        });
+
+        // Папки
+        document.querySelectorAll('.folder').forEach(f => {
+            f.addEventListener('click', () => {
+                document.querySelectorAll('.folder').forEach(fo => fo.classList.remove('active'));
+                f.classList.add('active');
+                currentFolder = f.dataset.folder;
+                renderChats();
+            });
+        });
+
+        // Настройки
+        document.querySelectorAll('.theme-btn').forEach(btn => btn.addEventListener('click', () => applyTheme(btn.dataset.theme)));
+        document.getElementById('fontUp').addEventListener('click', () => { fontSize = Math.min(24, fontSize+1); applyFontSize(fontSize); });
+        document.getElementById('fontDown').addEventListener('click', () => { fontSize = Math.max(12, fontSize-1); applyFontSize(fontSize); });
+        document.getElementById('pcModeBtn').addEventListener('click', () => { mode='pc'; setMode('pc'); });
+        document.getElementById('tvModeBtn').addEventListener('click', () => { mode='tv'; setMode('tv'); });
+        document.getElementById('phoneModeBtn').addEventListener('click', () => { mode='phone'; setMode('phone'); });
+        document.getElementById('buyGoldPremium').addEventListener('click', () => buyPremium('gold', 1000));
+        document.getElementById('buySilverPremium').addEventListener('click', () => buyPremium('silver', 1000));
+        document.getElementById('buyRainbowPremium').addEventListener('click', () => buyPremium('rainbow', 1200));
+        document.getElementById('buyCosmicPremium').addEventListener('click', () => buyPremium('cosmic', 1500));
+        document.getElementById('addContactBtn').addEventListener('click', () => {
+            let num = prompt('Введите 6-значный номер контакта:');
+            if (num && /^\d{6}$/.test(num)) {
+                contacts.push({ id: 'c'+Date.now(), name: 'Контакт '+num, avatar: '👤', type: 'contact' });
+                saveAll(); renderChats(); notify('Контакт добавлен');
+            }
+        });
+        document.getElementById('createGroupBtn').addEventListener('click', () => {
+            let name = prompt('Название группы:');
+            if (name) {
+                groups.push({ id: 'g'+Date.now(), name: name, avatar: '👥', type: 'group' });
+                saveAll(); renderChats(); notify('Группа создана');
+            }
+        });
+
+        // Меню чата (три точки)
+        document.getElementById('chatMenuBtn').addEventListener('click', () => {
+            if (!currentChatId) return;
+            let action = prompt('1 - очистить чат\n2 - удалить\n3 - заблокировать\n4 - в архив');
+            if (action === '1') { messages = messages.filter(m => m.chatId !== currentChatId); saveAll(); renderMessages(currentChatId); }
+            if (action === '2' && currentChatType === 'contact') { contacts = contacts.filter(c => c.id !== currentChatId); saveAll(); chatOverlay.classList.add('hidden'); renderChats(); }
+            if (action === '3' && currentChatType === 'contact') { contacts = contacts.filter(c => c.id !== currentChatId); saveAll(); chatOverlay.classList.add('hidden'); renderChats(); }
+            if (action === '4') { if (!archived.includes(currentChatId)) archived.push(currentChatId); saveAll(); chatOverlay.classList.add('hidden'); renderChats(); }
+        });
+
+        // Архив
+        document.getElementById('archiveBtn').addEventListener('click', () => {
+            let archivedItems = [];
+            contacts.forEach(c => { if (archived.includes(c.id)) archivedItems.push(c); });
+            channels.forEach(c => { if (archived.includes(c.id)) archivedItems.push(c); });
+            groups.forEach(g => { if (archived.includes(g.id)) archivedItems.push(g); });
+            if (archivedItems.length === 0) { alert('Архив пуст'); return; }
+            alert('В архиве:\n' + archivedItems.map(i => i.name).join('\n'));
+        });
+
+        // Меню (три полоски) - открыть настройки
+        document.getElementById('mainMenuBtn').addEventListener('click', () => {
+            settingsOverlay.classList.remove('hidden');
+        });
+
+        // Аватар
+        document.getElementById('avatarInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    document.getElementById('profileAvatar').style.backgroundImage = `url(${ev.target.result})`;
+                    document.getElementById('profileAvatar').style.backgroundSize = 'cover';
+                    document.getElementById('profileAvatar').innerText = '';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Инициализация
+        if (contacts.length === 0) {
+            contacts.push({ id: 'c1', name: 'Антон', avatar: 'А', type: 'contact' });
+            contacts.push({ id: 'c2', name: 'Мария', avatar: 'М', type: 'contact' });
+        }
+
+        renderChats();
+        updateBalances();
+        applyFontSize(fontSize);
+        if (Notification.permission === 'default') Notification.requestPermission();
+        renderNftStorage();
+
+        setInterval(() => {
+            if (premium.active && premium.expires < Date.now()) {
+                premium.active = false;
+                saveAll(); updateBalances();
+            }
+        }, 60000);
+    })();
+</script>
+</body>
+</html>
